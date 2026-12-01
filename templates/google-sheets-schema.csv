@@ -1,0 +1,9 @@
+# TAB 1: Processed_Leads (Copy rows below into your "Processed_Leads" Google Sheet tab; delete this comment line after setup)
+message_id,thread_id,received_at_utc,processed_at_utc,sender_name,sender_email,subject,summary_snippet,status,notes
+1938a4f2c8d10001,1938a4f2c8d10001,2026-11-28T14:22:10.000Z,2026-11-28T14:25:02.114Z,Alex Mercer,alex@northstarstudio.io,Website Redesign Retainer Inquiry,"Hi team, we are looking for a Q1 retainer starting January with a $4,500/mo budget. Can we schedule a 20-minute scoping call?",New,Sample lead row - safe to delete
+1938a4f2c8d10002,1938a4f2c8d10002,2026-11-29T09:10:44.000Z,2026-11-29T09:15:01.402Z,Priya Nair,priya@verveops.com,Need n8n CRM Automation Audit,"Our HubSpot and Gmail sync created 40 duplicate contacts last week. Looking for someone to audit our workflow.",New,Sample lead row - safe to delete
+
+# TAB 2: Error_Logs (Copy rows below into your "Error_Logs" Google Sheet tab; delete this comment line after setup)
+logged_at_utc,severity,workflow_name,workflow_id,failed_node,execution_id,execution_url,execution_mode,error_message,resolution_status
+2026-11-29T11:05:12.500Z,HIGH,02 - Gmail to Sheets Idempotent Sync,wf_demo_002,Append New Lead to Google Sheets,1042,https://n8n.example.com/execution/1042,trigger,429 Too Many Requests: Google Sheets write quota exceeded,OPEN
+2026-11-30T08:19:03.210Z,ERROR,02 - Gmail to Sheets Idempotent Sync,wf_demo_002,Normalize Email Lead,1089,https://n8n.example.com/execution/1089,trigger,Missing required message_id field on incoming payload,RESOLVED

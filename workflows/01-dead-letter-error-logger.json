@@ -1,0 +1,456 @@
+{
+  "name": "01-dead-letter-error-logger",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Tier 1: Global Dead-Letter Error Logger\n\n### Quick Setup (Under 3 Minutes)\n1. Create a Google Sheet tab named `Error_Logs` using the headers from `templates/google-sheets-schema.csv`.\n2. Open **Config: Sheet & Alert Channel** and paste your `spreadsheet_id`.\n3. Choose `alert_channel`: `telegram`, `slack`, `both`, or `none`.\n4. Connect credentials on **Append Error to Google Sheets** and your chosen alert node.\n5. Toggle this workflow **Active**.",
+        "height": 300,
+        "width": 440,
+        "color": 4
+      },
+      "id": "48845516-7fb9-4dc5-99e1-efaacb817138",
+      "name": "Sticky Note — Setup Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        192,
+        -176
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Wiring & Testing Guide\n\n### Attach to Other Workflows\nIn any production workflow (such as `02 - Gmail to Sheets Idempotent Sync`), open **Settings -> Error Workflow** and select **01 - Dead-Letter Error Logger**.\n\n### Why Parallel Outputs?\nGoogle Sheets logging uses `onError: continueRegularOutput`, and chat routing runs in parallel. A Sheets quota outage will never block your Telegram or Slack alert.\n\n### How to Test\n- Click **Execute workflow** directly on this canvas to run n8n's mock error payload, OR\n- Attach this workflow to a temporary scheduled test workflow with a `Stop and Error` node.",
+        "height": 340,
+        "width": 460,
+        "color": 6
+      },
+      "id": "2c79e3ef-d646-43e5-a05a-a965c358ae74",
+      "name": "Sticky Note — Wiring & Testing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        752,
+        -352
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "e48e7111-32ff-4b8b-af5d-c3b224728a57",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        320,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.map((item) => {\n  const payload = item.json || {};\n  const execution = payload.execution || {};\n  const workflow = payload.workflow || {};\n  const err = execution.error || {};\n\n  const rawMessage = String(err.message || payload.message || 'Unknown workflow error')\n    .replace(/\\s+/g, ' ')\n    .trim();\n  const safeMessage = rawMessage.length > 500 ? `${rawMessage.slice(0, 497)}...` : rawMessage;\n\n  const rawStack = String(err.stack || '').trim();\n  const safeStack = rawStack.length > 1000 ? `${rawStack.slice(0, 997)}...` : rawStack;\n\n  const isHighSeverity = /429|rate.?limit|quota|unauthori|forbidden|token|auth|timeout|econnrefused/i.test(safeMessage);\n  const severity = isHighSeverity ? 'HIGH' : 'ERROR';\n\n  const workflowName = workflow.name || 'Unknown Workflow';\n  const workflowId = workflow.id ? String(workflow.id) : 'N/A';\n  const failedNode = execution.lastNodeExecuted || 'Trigger / Pre-Execution';\n  const executionId = execution.id ? String(execution.id) : 'N/A';\n  const executionUrl = execution.url || 'N/A (Trigger-level or unsaved execution)';\n  const executionMode = execution.mode || 'production';\n  const loggedAtUtc = new Date().toISOString();\n\n  const alertText = [\n    `[${severity}] n8n Workflow Failure`,\n    `Workflow: ${workflowName} (${workflowId})`,\n    `Failed Node: ${failedNode}`,\n    `Mode: ${executionMode} | Execution ID: ${executionId}`,\n    `Time (UTC): ${loggedAtUtc}`,\n    `Error: ${safeMessage}`,\n    `Execution URL: ${executionUrl}`\n  ].join('\\n');\n\n  return {\n    json: {\n      logged_at_utc: loggedAtUtc,\n      severity,\n      workflow_name: workflowName,\n      workflow_id: workflowId,\n      failed_node: failedNode,\n      execution_id: executionId,\n      execution_url: executionUrl,\n      execution_mode: executionMode,\n      error_message: safeMessage,\n      error_stack: safeStack,\n      resolution_status: 'OPEN',\n      alert_text: alertText\n    }\n  };\n});"
+      },
+      "id": "017adc43-a675-4d2e-ad22-8045c0e81de2",
+      "name": "Normalize Error Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-001",
+              "name": "spreadsheet_id",
+              "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-002",
+              "name": "error_sheet_tab",
+              "value": "Error_Logs",
+              "type": "string"
+            },
+            {
+              "id": "cfg-003",
+              "name": "alert_channel",
+              "value": "telegram",
+              "type": "string"
+            },
+            {
+              "id": "cfg-004",
+              "name": "telegram_chat_id",
+              "value": "REPLACE_WITH_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-005",
+              "name": "slack_channel_id",
+              "value": "REPLACE_WITH_SLACK_CHANNEL_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "1c91f411-8db4-4bbf-9c1c-d94df24b6c96",
+      "name": "Config: Sheet & Alert Channel",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $json.spreadsheet_id }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $json.error_sheet_tab }}",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "logged_at_utc": "={{ $json.logged_at_utc }}",
+            "severity": "={{ $json.severity }}",
+            "workflow_name": "={{ $json.workflow_name }}",
+            "workflow_id": "={{ $json.workflow_id }}",
+            "failed_node": "={{ $json.failed_node }}",
+            "execution_id": "={{ $json.execution_id }}",
+            "execution_url": "={{ $json.execution_url }}",
+            "execution_mode": "={{ $json.execution_mode }}",
+            "error_message": "={{ $json.error_message }}",
+            "resolution_status": "={{ $json.resolution_status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "logged_at_utc",
+              "displayName": "logged_at_utc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow_name",
+              "displayName": "workflow_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow_id",
+              "displayName": "workflow_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "failed_node",
+              "displayName": "failed_node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execution_url",
+              "displayName": "execution_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execution_mode",
+              "displayName": "execution_mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resolution_status",
+              "displayName": "resolution_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bda7058d-b64e-4f20-b4ea-7116c5ea7e44",
+      "name": "Append Error to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1072,
+        32
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-tg-1",
+              "leftValue": "={{ ($json.alert_channel || '').toLowerCase().trim() }}",
+              "rightValue": "telegram",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-tg-2",
+              "leftValue": "={{ ($json.alert_channel || '').toLowerCase().trim() }}",
+              "rightValue": "both",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "4c9da52a-382c-4e33-9c29-e621ac68a47a",
+      "name": "Route: Send Telegram?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1072,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.telegram_chat_id }}",
+        "text": "={{ $json.alert_text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "ca323695-fa66-475d-b4e4-2e183fc75d2d",
+      "name": "Send Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1360,
+        192
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "webhookId": "c36991ae-3b7f-4b7c-a962-3aa7c538b0fd"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-sl-1",
+              "leftValue": "={{ ($json.alert_channel || '').toLowerCase().trim() }}",
+              "rightValue": "slack",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-sl-2",
+              "leftValue": "={{ ($json.alert_channel || '').toLowerCase().trim() }}",
+              "rightValue": "both",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "183bce53-c32b-440a-a79e-b14aedf490a7",
+      "name": "Route: Send Slack?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1072,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $json.slack_channel_id }}",
+          "mode": "id"
+        },
+        "text": "={{ $json.alert_text }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "8f26e134-e234-4ea7-9833-c5408d787489",
+      "name": "Send Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.1,
+      "position": [
+        1360,
+        416
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "webhookId": "db82c4c8-875e-4afe-aa85-340730785b9f"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize Error Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Error Payload": {
+      "main": [
+        [
+          {
+            "node": "Config: Sheet & Alert Channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config: Sheet & Alert Channel": {
+      "main": [
+        [
+          {
+            "node": "Append Error to Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Route: Send Telegram?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Route: Send Slack?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route: Send Telegram?": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route: Send Slack?": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4af8dcd0-ab10-422b-b38e-f3ffedb193c7",
+  "meta": {
+    "instanceId": "10d1a41fc62d7f64d36ff50385b94a153f80edeb268d8ddd119a29fe9861c16c"
+  },
+  "nodeGroups": [],
+  "id": "lBA12boiPEcxqu5v",
+  "tags": []
+}

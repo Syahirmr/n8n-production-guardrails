@@ -1,0 +1,19 @@
+# Secrets & local environment
+.env
+.env.*
+*.key
+*.pem
+credentials*.json
+
+# Pro tier & packaged archives (NEVER publish Pro workflow to public showcase repo)
+*02-gmail*
+*idempotent-sync*
+*-pro-*
+*.zip
+
+# OS & temporary artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp

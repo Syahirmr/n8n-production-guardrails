@@ -1,0 +1,58 @@
+COMMERCIAL DIGITAL PRODUCT LICENSE
+Product: n8n Production Guardrails & Gmail-to-Sheets Ops Kit
+Copyright (c) 2026 Gumroad Digital Ops Kit Creator. All rights reserved.
+
+1. GRANT OF LICENSE
+Subject to your compliance with the terms below, the Creator grants you
+("Licensee") a non-exclusive, worldwide, perpetual, non-transferable license to
+download, install, modify, and use n8n Production Guardrails & Gmail-to-Sheets
+Ops Kit ("the Software") in accordance with the tier obtained on Gumroad:
+
+  - Free Starter Tier (Tier 1): Valid for personal, educational, internal
+    business, and client workflow deployments of the Tier 1 Error Logger
+    workflow without raw redistribution.
+  - Pro Ops Kit Single License (Tier 2 - 1 seat): Valid for one individual
+    operator, developer, or founder to deploy unlimited personal, internal
+    business, and paid client automations built on top of these workflows.
+  - Team / Agency Use: Additional team members modifying or redistributing
+    deployed client instances inside an agency require separate licenses per
+    active builder seat unless otherwise stated on your Gumroad receipt.
+
+2. PERMITTED USES
+You MAY:
+  (a) Import, customize, and run the workflow JSON files and spreadsheet schemas
+      inside your private n8n workspaces and private client n8n workspaces.
+  (b) Store customized workflow exports in private version-control repositories
+      accessible only to authorized team members or the hiring client.
+  (c) Use the resulting automations to deliver internal operations or live
+      client automation services where the client is not buying raw access to
+      a competing n8n template bundle.
+
+3. PROHIBITED USES
+You MAY NOT:
+  (a) Redistribute, resell, lease, sublicense, share, or give away the raw or
+      minimally modified workflow JSON files, CSV schemas, or documentation.
+  (b) Publish these workflow JSON files (in whole or substantial part) to any
+      public repository (e.g., public GitHub/GitLab, n8n public creator library),
+      Discord server, or shared download link.
+  (c) Package these workflows to create a competing n8n template pack, starter
+      kit, or downloadable automation bundle.
+  (d) Claim original authorship of the unmodified workflows or documentation.
+
+4. UPDATES & SUPPORT
+Bug fixes and minor compatibility updates released for v1.x are delivered via
+Gumroad updates when available. Support inquiries may be submitted via your
+Gumroad purchase receipt or the Gumroad product support link.
+
+5. NO WARRANTY & LIMITATION OF LIABILITY
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+CREATOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM OR
+IN CONNECTION WITH THE SOFTWARE OR ITS USE, INCLUDING THIRD-PARTY API QUOTAS,
+OAUTH EXPIRATION, OR EXTERNAL SERVICE OUTAGES.
+
+6. TERMINATION
+This license terminates automatically without notice if you violate any of the
+prohibited uses in Section 3. Upon termination, you must destroy all copies of
+the original Software package in your possession.
